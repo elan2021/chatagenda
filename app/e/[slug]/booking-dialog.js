@@ -150,6 +150,7 @@ export default function BookingDialog({ slug, services }) {
                 <fieldset className={styles.clientDetails} disabled={pending}>
                   <div><label htmlFor="booking-name">Nome do cliente</label><input id="booking-name" name="name" autoComplete="name" maxLength={100} value={name} onChange={(event) => setName(event.target.value)} required /></div>
                   <div><label htmlFor="booking-phone">WhatsApp do cliente</label><input id="booking-phone" type="tel" autoComplete="tel-national" placeholder="(11) 99999-9999" value={phone} onChange={(event) => setPhone(formatWhatsApp(event.target.value))} required /></div>
+                  <p className={styles.slotNote}>O WhatsApp informado será usado para enviar lembretes deste agendamento.</p>
                   <button className={styles.bookingContinue} type="submit">{pending ? "Agendando…" : "Agendar"}</button>
                 </fieldset>
               </form>}

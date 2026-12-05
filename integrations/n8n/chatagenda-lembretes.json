@@ -1,0 +1,98 @@
+{
+  "name": "Chat Agenda · Lembretes WhatsApp",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "minutes", "minutesInterval": 1 }] } },
+      "id": "cfb8a42f-06cb-4a3b-b780-ef2fa5017c62",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://chatagenda.online/api/interno/lembretes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"action\":\"claim\"}",
+        "options": { "redirect": { "redirect": { "followRedirects": false } }, "timeout": 8000 }
+      },
+      "id": "cc5b89a2-9122-45b3-87f5-c6094eafb499",
+      "name": "Buscar lembretes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const reminders = $input.first().json.reminders;\nif (!Array.isArray(reminders)) throw new Error('Resposta inválida do Chat Agenda');\nreturn reminders.map((json) => ({ json, pairedItem: { item: 0 } }));"
+      },
+      "id": "2700a53b-9c42-4f3b-9a91-ec735d9fcfd0",
+      "name": "Separar lembretes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://evolution.yummix.shop/message/sendText/otp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $json.number, text: $json.text }) }}",
+        "options": {
+          "redirect": { "redirect": { "followRedirects": false } },
+          "timeout": 8000,
+          "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }
+        }
+      },
+      "id": "16b6ff96-27d6-4e55-bb24-84721f1e78fe",
+      "name": "Enviar pela Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://chatagenda.online/api/interno/lembretes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => { const { appointmentId, leadHours, dispatchKey } = $('Separar lembretes').item.json; const status = $json.statusCode; const providerId = $json.body?.key?.id || $json.body?.data?.key?.id; const outcome = status >= 200 && status < 300 && providerId ? 'sent' : status === 429 ? 'retry' : status >= 400 && status < 500 && status !== 408 ? 'failed' : 'uncertain'; return { action: 'report', appointmentId, leadHours, dispatchKey, outcome, providerId: outcome === 'sent' ? providerId : null }; })()) }}",
+        "options": { "redirect": { "redirect": { "followRedirects": false } }, "timeout": 8000 }
+      },
+      "id": "42428a62-ae7e-4863-9931-075468b64c30",
+      "name": "Registrar resultado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "A cada minuto": { "main": [[{ "node": "Buscar lembretes", "type": "main", "index": 0 }]] },
+    "Buscar lembretes": { "main": [[{ "node": "Separar lembretes", "type": "main", "index": 0 }]] },
+    "Separar lembretes": { "main": [[{ "node": "Enviar pela Evolution", "type": "main", "index": 0 }]] },
+    "Enviar pela Evolution": { "main": [[{ "node": "Registrar resultado", "type": "main", "index": 0 }]] }
+  },
+  "pinData": {}
+}
