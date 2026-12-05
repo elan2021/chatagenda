@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+.vercel/
+*.db
+*.db-shm
+*.db-wal
+*.log

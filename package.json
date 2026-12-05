@@ -1,0 +1,17 @@
+{
+  "name": "chat-agenda",
+  "private": true,
+  "engines": { "node": "24.x" },
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.17.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}

@@ -1,0 +1,55 @@
+.layout { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; }
+.calendar, .agenda { border: 1px solid #e7d5e1; border-radius: 18px; background: #fffafd; overflow: hidden; box-shadow: 0 10px 30px #3f173d09; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: clamp(14px, 2.4vw, 26px); }
+.toolbar h2, .agenda h2 { margin: 0; font-size: clamp(1.12rem, 2vw, 1.6rem); line-height: 1.2; letter-spacing: -.035em; }
+.toolbar h2::first-letter, .agenda h2::first-letter { text-transform: uppercase; }
+.controls { display: flex; gap: 6px; }
+.controls a { min-height: 38px; min-width: 38px; display: grid; place-items: center; border-radius: 8px; text-decoration: none; color: #772250; border: 1px solid #ead6e3; }
+.controls a:hover { background: #f8e1ee; }
+.arrow { font-size: 1.4rem; line-height: 1; }
+.todayButton { padding-inline: 12px; background: #f8e6f0; font-size: .875rem; font-weight: 700; }
+.weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.weekdays { border-block: 1px solid #eadce6; background: #f8edf5; text-align: center; font-size: .825rem; font-weight: 700; color: #6c4862; padding-block: 9px; }
+.days { padding: 0; margin: 0; list-style: none; }
+.days li { min-width: 0; border-right: 1px solid #efe1eb; border-bottom: 1px solid #efe1eb; }
+.days li:nth-child(7n) { border-right: 0; }
+.days li:nth-last-child(-n+7) { border-bottom: 0; }
+.day { position: relative; min-height: clamp(55px, 7vw, 104px); display: flex; padding: 8px; text-decoration: none; font-weight: 650; color: #4b2942; }
+.dayNumber { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 8px; font-size: .875rem; }
+.bookingPin { position: absolute; top: 15px; right: 14px; width: 13px; height: 13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #a32263; }
+.bookingPin::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #fffafd; }
+.day[data-adjacent="true"] { color: #826d7d; background: #faf5f8; }
+.day:hover, .day[aria-current="date"] { background: #fbedf5; }
+.day[data-today="true"] .dayNumber { box-shadow: inset 0 0 0 1px #be5587; color: #8b2257; }
+.day[aria-current="date"] .dayNumber { box-shadow: none; background: #9e215f; color: white; }
+.day:focus-visible, .controls a:focus-visible { outline: 2px solid #9e215f; outline-offset: -2px; }
+
+.agendaHeader { display: flex; align-items: center; gap: 13px; padding: 20px; background: linear-gradient(120deg, #3d1938, #651849); color: #fff8fc; }
+.agendaHeader p { margin: 0 0 4px; color: #f7cbe3; font-size: .875rem; }
+.dateTile { flex: 0 0 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: #fff1f9; color: #862659; font-size: 1.4rem; font-weight: 750; }
+.empty { min-height: 174px; display: grid; align-content: center; justify-items: center; gap: 13px; color: #694b60; text-align: center; padding: 22px; }
+.empty p { font-size: .875rem; line-height: 1.5; margin: 0; }
+.calendarIcon { width: 34px; height: 32px; position: relative; border: 1px solid #c05c91; border-top: 7px solid #c05c91; border-radius: 6px; background: #fff0f8; }
+.calendarIcon::after { content: ""; position: absolute; width: 13px; height: 5px; left: 9px; top: 8px; border-block: 1px solid #c05c91; }
+
+@media (max-width: 1050px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .layout { gap: 14px; }
+  .calendar, .agenda { border-radius: 13px; }
+  .toolbar { gap: 8px; padding: 8px 10px; }
+  .toolbar h2 { flex: 1 1 116px; }
+  .controls { gap: 4px; }
+  .controls a { min-height: 44px; min-width: 44px; }
+  .todayButton { padding-inline: 8px; }
+  .weekdays { padding-block: 7px; font-size: .75rem; }
+  .day { align-items: center; justify-content: center; min-height: 44px; padding: 0; }
+  .dayNumber { flex-basis: auto; width: min(28px, 100%); height: 28px; }
+  .day:has(.bookingPin) .dayNumber { transform: translateY(-5px); }
+  .bookingPin { top: auto; bottom: 4px; right: calc(50% - 4px); width: 8px; height: 8px; }
+  .bookingPin::after { inset: 2.5px; }
+  .agendaHeader { padding: 12px 14px; }
+  .dateTile { flex-basis: 40px; height: 40px; font-size: 1.2rem; }
+  .empty { min-height: 96px; padding: 12px 14px; gap: 8px; }
+}
