@@ -22,7 +22,7 @@ export default async function LoginPage() {
           <p>Informe o WhatsApp cadastrado no Chat Agenda.</p>
         </header>
         <LoginForm enabled={development || productionLoginConfigured()} testCode={development ? TEST_CODE : null} />
-        <p className="auth-link">Ainda não tem cadastro? <Link href="/">Cadastre seu estabelecimento</Link></p>
+        <p className="auth-link">Ainda não tem cadastro? <Link href="/cadastro">Cadastre seu estabelecimento</Link></p>
       </section>
     </main>
   );

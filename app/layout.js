@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Cadastro | Chat Agenda",
-  description: "Cadastre seu estabelecimento no Chat Agenda.",
+  title: "Chat Agenda",
+  description: "Agendamento online para negócios que atendem com hora marcada.",
 };
 
 export default function RootLayout({ children }) {
