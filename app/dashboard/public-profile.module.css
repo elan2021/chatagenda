@@ -8,7 +8,13 @@
 .wide, .fields button { grid-column: 1 / -1; }
 .fields input[type="file"] { height: auto; min-height: 47px; padding: 9px; font-size: .875rem; }
 .fields button { width: auto; justify-self: start; padding-inline: 14px; margin-top: 2px; }
+.templateStatus { color: #6c5266; font-size: .875rem; }
+.templateActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 15px; }
+.templateActions button { width: auto; min-height: 44px; padding-inline: 14px; }
+.templateActions a { color: #8b2257; font-weight: 700; padding-block: 10px; }
+.templateActions .templateSecondary { background: #f5e5ef; color: #702349; }
 @media (max-width: 600px) {
   .fields { grid-template-columns: minmax(0, 1fr); }
   .fields button { width: 100%; }
+  .templateActions button { width: 100%; }
 }

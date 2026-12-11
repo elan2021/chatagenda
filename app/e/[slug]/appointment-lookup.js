@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState } from "react";
 import { formatBookingTime } from "../../../lib/booking-times";
 import styles from "./public-page.module.css";
 
@@ -25,7 +25,7 @@ function AppointmentGroup({ title, appointments }) {
   );
 }
 
-export default function AppointmentLookup({ slug }) {
+export default function AppointmentLookup({ slug, controller }) {
   const trigger = useRef(null);
   const dialog = useRef(null);
   const request = useRef(null);
@@ -33,6 +33,13 @@ export default function AppointmentLookup({ slug }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+
+  function open(source) {
+    trigger.current = source;
+    dialog.current.showModal();
+  }
+
+  useImperativeHandle(controller, () => ({ open }));
 
   async function lookup(event) {
     event.preventDefault();
@@ -71,7 +78,7 @@ export default function AppointmentLookup({ slug }) {
 
   return (
     <>
-      <button ref={trigger} type="button" className={styles.lookupTrigger} aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>Consultar agendamentos</button>
+      {!controller && <button type="button" className={styles.lookupTrigger} aria-haspopup="dialog" onClick={(event) => open(event.currentTarget)}>Consultar agendamentos</button>}
       <dialog ref={dialog} className={styles.bookingDialog} aria-labelledby="lookup-title" onClose={clear}>
         <header className={styles.dialogHeader}>
           <h2 id="lookup-title">Meus agendamentos</h2>

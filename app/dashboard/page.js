@@ -4,7 +4,9 @@ import { endSession, getCurrentEstablishment } from "../../lib/current-establish
 import AppointmentCalendar from "./appointment-calendar";
 import Services from "./services";
 import { getPublicProfile } from "../../lib/public-profile";
+import { getTemplateStatus } from "../../lib/public-template-storage";
 import PublicProfileForm from "./public-profile-form";
+import PublicTemplateForm from "./public-template-form";
 import EstablishmentForm from "./establishment-form";
 import { appointmentsForDay } from "../../lib/appointments";
 import { bookingClockMinute, bookingDateRange } from "../../lib/booking-times";
@@ -76,7 +78,9 @@ export default async function Dashboard({ searchParams }) {
   if (!establishment) redirect("/login?cadastro=ausente");
   const { secao, dia } = await searchParams;
   const current = sections.find(({ key }) => key === secao) ?? sections[0];
-  const publicProfile = current.key === "configuracoes" ? await getPublicProfile(establishment.id) : null;
+  const [publicProfile, publicTemplate] = current.key === "configuracoes" ? await Promise.all([
+    getPublicProfile(establishment.id), getTemplateStatus(establishment.id),
+  ]) : [];
 
   return (
     <div className={styles.dashboard}>
@@ -113,6 +117,7 @@ export default async function Dashboard({ searchParams }) {
             <>
               <EstablishmentForm establishment={{ name: establishment.name, owner_name: establishment.owner_name, slug: establishment.slug }} phone={phone} />
               <PublicProfileForm slug={establishment.slug} profile={publicProfile} />
+              <PublicTemplateForm slug={establishment.slug} initialTemplate={publicTemplate} />
             </>
           )}
         </main>

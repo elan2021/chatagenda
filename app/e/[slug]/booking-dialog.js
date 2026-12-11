@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { bookingDateRange } from "../../../lib/booking-times";
 import { formatWhatsApp } from "../../../lib/whatsapp";
 import styles from "./public-page.module.css";
 
 const price = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
-export default function BookingDialog({ slug, services }) {
+export default function BookingDialog({ slug, services, controller }) {
   const dialog = useRef(null);
   const trigger = useRef(null);
   const requestKey = useRef(null);
@@ -47,10 +47,13 @@ export default function BookingDialog({ slug, services }) {
     return () => controller.abort();
   }, [lookup, revision]);
 
-  function open() {
+  function open(source) {
+    trigger.current = source;
     setNow(new Date());
     dialog.current.showModal();
   }
+
+  useImperativeHandle(controller, () => ({ open }));
 
   function selectService(event) {
     setServiceId(event.target.value);
@@ -99,7 +102,7 @@ export default function BookingDialog({ slug, services }) {
 
   return (
     <>
-      <button ref={trigger} type="button" className={styles.bookingTrigger} aria-haspopup="dialog" onClick={open}>Agendar agora</button>
+      {!controller && <button type="button" className={styles.bookingTrigger} aria-haspopup="dialog" onClick={(event) => open(event.currentTarget)}>Agendar agora</button>}
       <dialog ref={dialog} className={styles.bookingDialog} aria-labelledby="booking-title" onCancel={(event) => { if (pending) event.preventDefault(); }} onClose={() => trigger.current?.focus()}>
         <header className={styles.dialogHeader}>
           <h2 id="booking-title">Agende seu atendimento</h2>

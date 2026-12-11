@@ -3,8 +3,12 @@ import { notFound } from "next/navigation";
 import { findEstablishmentBySlug } from "../../../lib/establishments";
 import { getPublicProfile } from "../../../lib/public-profile";
 import { listServices } from "../../../lib/services";
+import { getCurrentEstablishment } from "../../../lib/current-establishment";
+import { renderPublicTemplate } from "../../../lib/public-template";
+import { getTemplateHtml } from "../../../lib/public-template-storage";
 import BookingDialog from "./booking-dialog";
 import AppointmentLookup from "./appointment-lookup";
+import CustomPublicPage from "./custom-public-page";
 import styles from "./public-page.module.css";
 
 const defaultImage = "/chat-agenda.png";
@@ -26,17 +30,30 @@ function mapLinks(profile) {
   return { google, embedded };
 }
 
-export default async function PublicPage({ params }) {
+export default async function PublicPage({ params, searchParams }) {
   const { slug } = await params;
   const establishment = await findEstablishmentBySlug(slug);
   if (!establishment) notFound();
-  const [profile, services] = await Promise.all([
-    getPublicProfile(establishment.id), listServices(establishment.id),
+  const preview = (await searchParams).template === "previa";
+  if (preview && (await getCurrentEstablishment()).establishment?.id !== establishment.id) notFound();
+  const [profile, services, template] = await Promise.all([
+    getPublicProfile(establishment.id), listServices(establishment.id), getTemplateHtml(establishment.id, preview),
   ]);
+  if (preview && !template) notFound();
   const image = "/api/publico/" + encodeURIComponent(slug) + "/imagem";
   const cover = profile?.cover_revision ? image + "?tipo=capa&v=" + encodeURIComponent(profile.cover_revision)
     : services.length ? image + "?tipo=capa" : defaultImage;
   const maps = mapLinks(profile);
+  const bookingServices = services.map(({ id, name, duration_minutes, price_cents }) => ({
+    id: String(id), name, duration: duration_minutes, cents: price_cents,
+  }));
+  const avatar = profile?.has_photo ? image : defaultImage;
+
+  if (template) {
+    const html = renderPublicTemplate(template, { establishment, profile, hasMap: Boolean(maps.embedded) });
+    return <CustomPublicPage html={html} name={establishment.name} slug={slug} services={bookingServices}
+      images={{ cover, avatar }} maps={maps} preview={preview} />;
+  }
 
   return (
     <main className={styles.page}>
@@ -45,7 +62,7 @@ export default async function PublicPage({ params }) {
           <Image src={cover} alt="" fill unoptimized sizes="(max-width: 1180px) 100vw, 1180px" preload className={styles.cover} />
           <div className={styles.identity}>
             <div className={styles.avatar}>
-              <Image src={profile?.has_photo ? image : defaultImage} alt={profile?.has_photo ? "Foto ou logo profissional" : "Chat Agenda"} fill unoptimized sizes="110px" />
+              <Image src={avatar} alt={profile?.has_photo ? "Foto ou logo profissional" : "Chat Agenda"} fill unoptimized sizes="110px" />
             </div>
             <div>
               <h1>{establishment.name}</h1>
@@ -58,12 +75,7 @@ export default async function PublicPage({ params }) {
             <span className={styles.icon} aria-hidden="true">▦</span>
             <h2>Agende agora</h2>
             <p>Escolha o serviço, a data e o horário do seu atendimento.</p>
-            <BookingDialog
-              slug={slug}
-              services={services.map(({ id, name, duration_minutes, price_cents }) => ({
-                id: String(id), name, duration: duration_minutes, cents: price_cents,
-              }))}
-            />
+            <BookingDialog slug={slug} services={bookingServices} />
           </section>
           <section className={styles.card}>
             <span className={styles.icon} aria-hidden="true">▤</span>
