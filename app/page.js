@@ -10,7 +10,7 @@ export const metadata = {
 };
 
 const desktopArt = { src: "/chat-agenda-vendas.png", width: 1024, height: 1536 };
-const mobileArt = { src: "/chat-agenda-vendas-mobile.png", width: 941, height: 1672 };
+const mobileArt = { src: "/chat-agenda-vendas-mobile.png?v=2", width: 941, height: 1672 };
 const { props: desktopImage } = getImageProps({ ...desktopArt, alt: "", unoptimized: true, loading: "eager", fetchPriority: "high" });
 
 function position(desktop, mobile) {
@@ -42,7 +42,7 @@ export default function SalesPage() {
         </picture>
         <div className={styles.stageGlow} aria-hidden="true" />
         <SalesDemo className={`${styles.hotspot} ${styles.animatedButton} ${styles.demoHotspot}`}
-          style={position([605, 435, 192, 42], [382, 643, 186, 36])} />
+          style={position([605, 435, 192, 42], [531, 557, 174, 39])} />
 
         <SalesMenu whatsapp={whatsapp} positioner={{
           home: position([391, 14, 53, 50]),
@@ -50,8 +50,8 @@ export default function SalesPage() {
           templates: position([544, 14, 90, 50]),
           plans: position([636, 14, 60, 50]),
           reviews: position([702, 14, 105, 50]),
-          contact: position([833, 17, 166, 45], [643, 20, 196, 51]),
-          gallery: position([53, 907, 220, 52], [64, 895, 143, 40]),
+          contact: position([833, 17, 166, 45], [647, 12, 269, 70]),
+          gallery: position([53, 907, 220, 52], [53, 1156, 175, 44]),
         }} />
 
         <section aria-labelledby="sales-title">
@@ -87,7 +87,7 @@ export default function SalesPage() {
         </section>
 
         <Link href="/cadastro" className={`${styles.hotspot} ${styles.animatedButton} ${styles.finalButton}`}
-          style={position([505, 1244, 464, 89], [446, 1175, 436, 77])}>
+          style={position([505, 1244, 464, 89], [457, 1455, 433, 83])}>
           <span className={styles.screenReader}>Garanta agora o seu modelo Chat Agenda</span>
         </Link>
 

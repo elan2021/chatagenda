@@ -152,7 +152,7 @@
   .animatedButton { min-height: 30px; }
   .demoHotspot { min-height: 0; }
   .desktopOnly { display: none; }
-  .stageGlow { left: 17%; top: 44.8%; width: 67%; height: 3.2%; }
+  .stageGlow { left: 36%; top: 38.8%; width: 64%; height: 2.4%; }
   .dialog { max-height: calc(100dvh - 24px); }
 }
 
