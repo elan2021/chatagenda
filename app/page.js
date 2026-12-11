@@ -1,128 +1,98 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
+import SalesDemo from "./sales-demo";
+import SalesMenu from "./sales-menu";
 import styles from "./sales.module.css";
 
 export const metadata = {
-  title: "Chat Agenda | Agendamento online para seu negócio",
-  description: "Compartilhe seu link de reservas, cadastre seus serviços e organize os atendimentos do seu negócio em um só calendário.",
+  title: "Chat Agenda | Artes interativas de agendamento",
+  description: "Transforme sua arte em uma página personalizada que recebe agendamentos online. Para manicures, salões, estúdios e profissionais da beleza.",
 };
 
-const features = [
-  {
-    icon: "link",
-    title: "Um link para agendar",
-    description: "Compartilhe a página do seu negócio no WhatsApp ou na bio do Instagram. O cliente escolhe o serviço, a data e o horário pelo celular.",
-  },
-  {
-    icon: "calendar",
-    title: "Sua agenda em ordem",
-    description: "Veja os atendimentos no calendário. Quando um horário é reservado, o sistema bloqueia esse horário na agenda.",
-  },
-  {
-    icon: "spark",
-    title: "Serviços do seu jeito",
-    description: "Monte seu catálogo com fotos, preços e duração. Na página pública, mostre sua identidade e onde você atende.",
-  },
-];
+const desktopArt = { src: "/chat-agenda-vendas.png", width: 1024, height: 1536 };
+const mobileArt = { src: "/chat-agenda-vendas-mobile.png", width: 941, height: 1672 };
+const { props: desktopImage } = getImageProps({ ...desktopArt, alt: "", unoptimized: true, loading: "eager", fetchPriority: "high" });
 
-const steps = [
-  ["Cadastre seu negócio", "Escolha o nome do estabelecimento e crie o link da sua página."],
-  ["Adicione seus serviços", "Defina o que você oferece, quanto custa e quanto tempo leva."],
-  ["Compartilhe o link", "Seus clientes fazem a reserva, e o atendimento aparece no seu painel."],
-];
-
-function Wordmark() {
-  return (
-    <Link className={styles.brand} href="/" aria-label="Chat Agenda, início">
-      <span className={styles.brandIcon} aria-hidden="true"><span /></span>
-      <span>Chat <em>Agenda</em></span>
-    </Link>
-  );
+function position(desktop, mobile) {
+  const coordinates = (bounds, art, prefix) => {
+    const [left, top, width, height] = bounds;
+    return {
+      [`--${prefix}left`]: `${left / art.width * 100}%`,
+      [`--${prefix}top`]: `${top / art.height * 100}%`,
+      [`--${prefix}width`]: `${width / art.width * 100}%`,
+      [`--${prefix}height`]: `${height / art.height * 100}%`,
+    };
+  };
+  const mobileCoordinates = mobile ? coordinates(mobile, mobileArt, "mobile-") : {};
+  return { ...coordinates(desktop, desktopArt, ""), ...mobileCoordinates };
 }
 
 export default function SalesPage() {
+  const phone = process.env.SALES_WHATSAPP?.trim();
+  const whatsapp = /^[1-9]\d{7,14}$/.test(phone ?? "")
+    ? "https://wa.me/" + phone + "?" + new URLSearchParams({ text: "Olá! Quero saber como ter meu Chat Agenda." })
+    : null;
+
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Wordmark />
-          <nav className={styles.nav} aria-label="Página de vendas">
-            <a href="#recursos">Recursos</a>
-            <a href="#como-funciona">Como funciona</a>
-          </nav>
-          <Link className={styles.login} href="/login">Entrar</Link>
-        </div>
-      </header>
-      <main>
-        <section className={styles.hero} aria-labelledby="sales-title">
-          <div className={styles.heroInner}>
-            <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}>Agendamento online</p>
-              <h1 id="sales-title">Sua agenda cheia<br className={styles.heroBreak} /> <em>e organizada.</em></h1>
-              <p className={styles.lead}>Dê aos seus clientes um link para agendar e acompanhe os atendimentos em um só lugar. Para salões, estúdios e profissionais que atendem com hora marcada.</p>
-              <div className={styles.actions}>
-                <Link className={styles.primary} href="/cadastro">Cadastrar meu negócio</Link>
-                <a className={styles.secondary} href="#como-funciona">Ver como funciona</a>
-              </div>
-            </div>
-            <div className={styles.heroVisual}>
-              <div className={styles.heroPhoto}>
-                <Image src="/sales-studio.webp" alt="Profissional fazendo a manicure de uma cliente em um estúdio de beleza" fill sizes="(max-width: 780px) 92vw, 540px" preload />
-              </div>
-              <div className={styles.preview} aria-label="Exemplo de agenda">
-                <div className={styles.previewHeader}>
-                  <span className={styles.previewIcon} aria-hidden="true">▦</span>
-                  <strong>Agenda de hoje</strong>
-                  <small>Exemplo</small>
-                </div>
-                <div className={styles.previewRow}><time dateTime="09:00">09:00</time><span>Design de sobrancelhas</span></div>
-                <div className={styles.previewRow}><time dateTime="10:30">10:30</time><span>Manicure</span></div>
-              </div>
-            </div>
+    <main className={styles.page} id="inicio">
+      <div className={styles.poster}>
+        <picture className={styles.picture}>
+          <source media="(max-width: 600px)" srcSet={mobileArt.src} width={mobileArt.width} height={mobileArt.height} />
+          <img {...desktopImage} className={styles.art} />
+        </picture>
+        <div className={styles.stageGlow} aria-hidden="true" />
+        <SalesDemo className={`${styles.hotspot} ${styles.animatedButton} ${styles.demoHotspot}`}
+          style={position([605, 435, 192, 42], [382, 643, 186, 36])} />
+
+        <SalesMenu whatsapp={whatsapp} positioner={{
+          home: position([391, 14, 53, 50]),
+          benefits: position([448, 14, 92, 50]),
+          templates: position([544, 14, 90, 50]),
+          plans: position([636, 14, 60, 50]),
+          reviews: position([702, 14, 105, 50]),
+          contact: position([833, 17, 166, 45], [643, 20, 196, 51]),
+          gallery: position([53, 907, 220, 52], [64, 895, 143, 40]),
+        }} />
+
+        <section aria-labelledby="sales-title">
+          <div className={styles.screenReader}>
+            <p>Chat Agenda · Artes Interativas de Agendamento</p>
+            <h1 id="sales-title">Não é apenas uma arte bonita. É uma arte que agenda clientes.</h1>
+            <p>Transforme sua arte em uma página interativa, moderna e profissional, que recebe agendamentos de forma rápida, prática e organizada.</p>
+          </div>
+          <Link href="/cadastro" className={`${styles.hotspot} ${styles.animatedButton} ${styles.desktopOnly}`} style={position([27, 489, 407, 59])}>
+            <span className={styles.screenReader}>Quero meu Chat Agenda agora</span>
+          </Link>
+        </section>
+
+        <section id="beneficios" className={styles.anchor} style={{ top: "43.8%" }} aria-labelledby="benefits-title">
+          <div className={styles.screenReader}>
+            <h2 id="benefits-title">Vantagens do Chat Agenda</h2>
+            <ul>
+              <li>Arte exclusiva e personalizada</li>
+              <li>Agendamentos automatizados e agenda organizada</li>
+              <li>Atendimento profissional</li>
+              <li>Mais praticidade</li>
+              <li>Visual moderno e atrativo</li>
+              <li>Ideal para diversos serviços</li>
+            </ul>
           </div>
         </section>
-        <section className={styles.features} id="recursos" aria-labelledby="features-title">
-          <h2 id="features-title">Do primeiro agendamento ao atendimento</h2>
-          <div className={styles.featureGrid}>
-            {features.map(({ icon, title, description }) => (
-              <article key={title} className={styles.feature}>
-                <span className={styles.featureIcon} aria-hidden="true">{icon === "link" ? "↗" : icon === "calendar" ? "▦" : "✦"}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </article>
-            ))}
+
+        <section id="templates" className={styles.anchor} style={{ top: "57.7%" }} aria-labelledby="template-title">
+          <div className={styles.screenReader}>
+            <h2 id="template-title">Template personalizado e estruturado de acordo com o seu negócio</h2>
+            <p>Cada arte é desenvolvida com a identidade, cores, serviços e estilo do seu espaço.</p>
           </div>
         </section>
-        <section className={styles.how} id="como-funciona" aria-labelledby="how-title">
-          <h2 id="how-title">Coloque seu negócio na agenda</h2>
-          <ol className={styles.steps}>
-            {steps.map(([title, description], index) => (
-              <li key={title}>
-                <span aria-hidden="true">{index + 1}</span>
-                <div><h3>{title}</h3><p>{description}</p></div>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section className={styles.faq} aria-labelledby="faq-title">
-          <h2 id="faq-title">Dúvidas frequentes</h2>
-          <div>
-            <details>
-              <summary>Meu cliente precisa criar uma conta?</summary>
-              <p>Para reservar, basta abrir o link do seu negócio, escolher o horário e preencher nome e WhatsApp.</p>
-            </details>
-            <details>
-              <summary>Como o cliente consulta um horário marcado?</summary>
-              <p>Na página do estabelecimento, ele abre “Meus agendamentos” e informa o WhatsApp usado na reserva.</p>
-            </details>
-          </div>
-        </section>
-        <section className={styles.final} aria-labelledby="final-title">
-          <div><h2 id="final-title">Pronto para receber agendamentos online?</h2><p>Crie a página do seu negócio e tenha um link para compartilhar com seus clientes.</p></div>
-          <Link className={styles.primary} href="/cadastro">Cadastrar meu negócio</Link>
-        </section>
-      </main>
-      <footer className={styles.footer}><Wordmark /><Link className={styles.login} href="/login">Acessar meu painel</Link></footer>
-    </div>
+
+        <Link href="/cadastro" className={`${styles.hotspot} ${styles.animatedButton} ${styles.finalButton}`}
+          style={position([505, 1244, 464, 89], [446, 1175, 436, 77])}>
+          <span className={styles.screenReader}>Garanta agora o seu modelo Chat Agenda</span>
+        </Link>
+
+        <p className={styles.screenReader}>Para manicures, pedicures, salões, estúdios de beleza, barbearias, estética, bem-estar e outros serviços.</p>
+      </div>
+    </main>
   );
 }
