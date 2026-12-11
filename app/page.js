@@ -86,10 +86,10 @@ export default function SalesPage() {
           </div>
         </section>
 
-        <Link href="/cadastro" className={`${styles.hotspot} ${styles.animatedButton} ${styles.finalButton}`}
+        <a href="https://pay.hotmart.com/K108916153Q" className={`${styles.hotspot} ${styles.animatedButton} ${styles.finalButton}`}
           style={position([505, 1244, 464, 89], [457, 1455, 433, 83])}>
           <span className={styles.screenReader}>Garanta agora o seu modelo Chat Agenda</span>
-        </Link>
+        </a>
 
         <p className={styles.screenReader}>Para manicures, pedicures, salões, estúdios de beleza, barbearias, estética, bem-estar e outros serviços.</p>
       </div>
