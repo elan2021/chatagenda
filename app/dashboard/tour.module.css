@@ -1,0 +1,70 @@
+.launch, .dialog button {
+  width: auto;
+  min-height: 42px;
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.launch, .back, .close {
+  background: #f8e2ee;
+  color: #7d2052;
+}
+
+.launch:hover:not(:disabled), .back:hover:not(:disabled), .close:hover:not(:disabled) {
+  background: #f2cde3;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: #30132b;
+}
+
+.dialog::backdrop { background: transparent; }
+.shade, .spotlight { position: fixed; pointer-events: none; }
+.shade { inset: 0; background: #220e24ad; }
+.spotlight {
+  border-radius: 10px;
+  outline: 2px solid #ed89bd;
+  box-shadow: 0 0 0 200vmax #220e24ad;
+}
+
+.card {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(376px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 15px 18px 17px;
+  border: 1px solid #e8d6e3;
+  border-radius: 16px;
+  background: #fffafd;
+  box-shadow: 0 14px 44px #2611254d;
+}
+
+.card[data-left="true"] { left: max(16px, env(safe-area-inset-left)); right: auto; }
+.meta, .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.meta { color: #7d2052; font-size: .875rem; font-weight: 700; }
+.dialog .close { min-height: 35px; min-width: 35px; padding: 0; font-size: 1.35rem; line-height: 1; }
+.card progress { display: block; width: 100%; height: 7px; margin: 5px 0 13px; accent-color: #a81863; }
+.card h2 { margin: 0; font-size: 1.19rem; line-height: 1.2; }
+.card h2:focus { outline: none; }
+.card p { margin: 7px 0 14px; color: #5f4658; font-size: .925rem; line-height: 1.43; }
+
+@media (max-width: 620px) {
+  .card, .card[data-left="true"] { inset-inline: 10px; width: auto; max-height: 48%; }
+  .card[data-top="true"] { top: max(10px, env(safe-area-inset-top)); bottom: auto; }
+  .dialog button { min-height: 44px; }
+}

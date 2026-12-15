@@ -11,6 +11,7 @@ import EstablishmentForm from "./establishment-form";
 import { appointmentsForDay } from "../../lib/appointments";
 import { bookingClockMinute, bookingDateRange } from "../../lib/booking-times";
 import AppointmentList from "./appointment-list";
+import DashboardTour, { TourLauncher } from "./dashboard-tour";
 import styles from "./dashboard.module.css";
 
 export const metadata = { title: "Dashboard | Chat Agenda" };
@@ -41,7 +42,7 @@ async function Appointments({ establishmentId }) {
   const { today } = bookingDateRange(now);
   const remaining = (await appointmentsForDay(establishmentId, today)).filter((appointment) => appointment.start_minute >= bookingClockMinute(now));
   return (
-    <section className={styles.card} aria-labelledby="appointment-title">
+    <section className={styles.card} aria-labelledby="appointment-title" data-tour="today-bookings">
       <div className={styles.cardHeader}>
         <h2 id="appointment-title">Próximos agendamentos</h2>
         <span className={styles.dateBadge}>Hoje</span>
@@ -56,7 +57,7 @@ async function Appointments({ establishmentId }) {
 
 function Accounting() {
   return (
-    <section className={styles.card} aria-labelledby="accounts-title">
+    <section className={styles.card} aria-labelledby="accounts-title" data-tour="accounting">
       <div className={styles.cardHeader}>
         <h2 id="accounts-title">Contabilidade</h2>
         <span className={styles.dateBadge}>Hoje</span>
@@ -83,45 +84,50 @@ export default async function Dashboard({ searchParams }) {
   ]) : [];
 
   return (
-    <div className={styles.dashboard}>
-      <header className={styles.navbar}>
-        <Link className={styles.brand} href="/dashboard">
-          <span className={styles.brandIcon} aria-hidden="true">{initials(establishment.name)}</span>
-          <span>{establishment.name}</span>
-        </Link>
-        <div className={styles.userArea}>
-          <span className={styles.avatar} aria-hidden="true">{initials(establishment.owner_name)}</span>
-          <div className={styles.userDetails}><strong>{establishment.owner_name}</strong><span>Proprietário</span></div>
-          <form action={logout}><button className={styles.logout} type="submit">Sair</button></form>
-        </div>
-      </header>
-      <div className={styles.workspace}>
-        <aside className={styles.sidebar}>
-          <nav aria-label="Navegação principal">
-            {sections.map(({ key, label, symbol }) => (
-              <Link key={key} href={key === "dashboard" ? "/dashboard" : "/dashboard?secao=" + key} aria-current={key === current.key ? "page" : undefined}>
-                <span aria-hidden="true">{symbol}</span>{label}
-              </Link>
-            ))}
-          </nav>
-        </aside>
-        <main className={styles.content}>
-          <div className={styles.heading}>
-            <h1>{current.label}<span>.</span></h1>
-            {current.key === "dashboard" && <p>{dateFormat.format(new Date())}</p>}
+    <DashboardTour section={current.key}>
+      <div className={styles.dashboard}>
+        <header className={styles.navbar}>
+          <Link className={styles.brand} href="/dashboard" data-tour="brand">
+            <span className={styles.brandIcon} aria-hidden="true">{initials(establishment.name)}</span>
+            <span>{establishment.name}</span>
+          </Link>
+          <div className={styles.userArea} data-tour="user">
+            <span className={styles.avatar} aria-hidden="true">{initials(establishment.owner_name)}</span>
+            <div className={styles.userDetails}><strong>{establishment.owner_name}</strong><span>Proprietário</span></div>
+            <form action={logout}><button className={styles.logout} type="submit">Sair</button></form>
           </div>
-          {current.key === "dashboard" && <div className={styles.cards}><Accounting /><Appointments establishmentId={establishment.id} /></div>}
-          {current.key === "agendamentos" && <AppointmentCalendar day={dia} establishmentId={establishment.id} />}
-          {current.key === "servicos" && <Services establishment={establishment} />}
-          {current.key === "configuracoes" && (
-            <>
-              <EstablishmentForm establishment={{ name: establishment.name, owner_name: establishment.owner_name, slug: establishment.slug }} phone={phone} />
-              <PublicProfileForm slug={establishment.slug} profile={publicProfile} />
-              <PublicTemplateForm slug={establishment.slug} initialTemplate={publicTemplate} />
-            </>
-          )}
-        </main>
+        </header>
+        <div className={styles.workspace}>
+          <aside className={styles.sidebar}>
+            <nav aria-label="Navegação principal" data-tour="navigation">
+              {sections.map(({ key, label, symbol }) => (
+                <Link key={key} href={key === "dashboard" ? "/dashboard" : "/dashboard?secao=" + key} aria-current={key === current.key ? "page" : undefined}>
+                  <span aria-hidden="true">{symbol}</span>{label}
+                </Link>
+              ))}
+            </nav>
+          </aside>
+          <main className={styles.content}>
+            <div className={styles.heading}>
+              <div className={styles.headingRow}>
+                <h1>{current.label}<span>.</span></h1>
+                <TourLauncher />
+              </div>
+              {current.key === "dashboard" && <p>{dateFormat.format(new Date())}</p>}
+            </div>
+            {current.key === "dashboard" && <div className={styles.cards}><Accounting /><Appointments establishmentId={establishment.id} /></div>}
+            {current.key === "agendamentos" && <AppointmentCalendar day={dia} establishmentId={establishment.id} />}
+            {current.key === "servicos" && <Services establishment={establishment} />}
+            {current.key === "configuracoes" && (
+              <>
+                <EstablishmentForm establishment={{ name: establishment.name, owner_name: establishment.owner_name, slug: establishment.slug }} phone={phone} />
+                <PublicProfileForm slug={establishment.slug} profile={publicProfile} />
+                <PublicTemplateForm slug={establishment.slug} initialTemplate={publicTemplate} />
+              </>
+            )}
+          </main>
+        </div>
       </div>
-    </div>
+    </DashboardTour>
   );
 }

@@ -40,7 +40,7 @@ export default async function AppointmentCalendar({ day, establishmentId }) {
       <section className={styles.calendar} aria-labelledby="calendar-month">
         <header className={styles.toolbar}>
           <h2 id="calendar-month">{monthLabel.format(selected)}</h2>
-          <nav className={styles.controls} aria-label="Navegar pelo calendário">
+          <nav className={styles.controls} aria-label="Navegar pelo calendário" data-tour="calendar-controls">
             <Link className={styles.arrow} href={calendarUrl(new Date(Date.UTC(year, month - 1, 1)))} aria-label="Mês anterior"><span aria-hidden="true">‹</span></Link>
             <Link className={styles.todayButton} href={calendarUrl(today)}>Hoje</Link>
             <Link className={styles.arrow} href={calendarUrl(new Date(Date.UTC(year, month + 1, 1)))} aria-label="Próximo mês"><span aria-hidden="true">›</span></Link>
@@ -49,7 +49,7 @@ export default async function AppointmentCalendar({ day, establishmentId }) {
         <div className={styles.weekdays} aria-hidden="true">
           {weekdays.map((name) => <span key={name}>{name}</span>)}
         </div>
-        <ul className={styles.days} aria-label="Dias do calendário">
+        <ul className={styles.days} aria-label="Dias do calendário" data-tour="calendar-days">
           {Array.from({ length: cellCount }, (_, index) => {
             const date = dateForCell(index);
             const active = date.valueOf() === selected.valueOf();
@@ -67,7 +67,7 @@ export default async function AppointmentCalendar({ day, establishmentId }) {
           })}
         </ul>
       </section>
-      <section className={styles.agenda} aria-labelledby="day-title">
+      <section className={styles.agenda} aria-labelledby="day-title" data-tour="day-agenda">
         <header className={styles.agendaHeader}>
           <span className={styles.dateTile} aria-hidden="true">{selected.getUTCDate()}</span>
           <div>

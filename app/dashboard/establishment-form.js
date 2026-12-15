@@ -42,25 +42,25 @@ export default function EstablishmentForm({ establishment, phone }) {
       <div className={styles.header}><h2 id="establishment-settings-title">Dados do estabelecimento</h2></div>
       <form onSubmit={save} aria-busy={pending}>
         <fieldset disabled={pending} className={styles.fields}>
-          <div>
+          <div data-tour="business-identity">
             <label htmlFor="business-name">Nome do estabelecimento</label>
             <input id="business-name" name="name" autoComplete="organization" defaultValue={establishment.name} maxLength={100} required />
           </div>
-          <div>
+          <div data-tour="business-owner">
             <label htmlFor="business-owner">Nome do proprietário</label>
             <input id="business-owner" name="owner" autoComplete="name" defaultValue={establishment.owner_name} maxLength={100} required />
           </div>
-          <div>
+          <div data-tour="business-login">
             <label htmlFor="business-whatsapp">WhatsApp de acesso</label>
             <input id="business-whatsapp" name="whatsapp" type="tel" autoComplete="tel-national" defaultValue={formatWhatsApp(phone)} maxLength={24} aria-describedby="business-whatsapp-help" required />
             <p id="business-whatsapp-help">Informe o DDD. Este número é usado para entrar no painel.</p>
           </div>
-          <div>
+          <div data-tour="business-slug">
             <label htmlFor="business-slug">Slug da página pública</label>
             <input id="business-slug" name="slug" value={slug} onChange={(event) => setSlug(event.target.value)} maxLength={100} aria-describedby="business-slug-help" required />
             <p id="business-slug-help">Endereço: <strong>/e/{preview}</strong>. Ao trocar o slug, o link anterior deixa de funcionar.</p>
           </div>
-          <button type="submit">{pending ? "Salvando…" : "Salvar dados do estabelecimento"}</button>
+          <button type="submit" data-tour="business-save">{pending ? "Salvando…" : "Salvar dados do estabelecimento"}</button>
         </fieldset>
       </form>
       {feedback && <p className={feedback.ok ? "feedback success" : "feedback error"} role={feedback.ok ? "status" : "alert"}>{feedback.message}</p>}

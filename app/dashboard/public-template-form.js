@@ -45,11 +45,11 @@ export default function PublicTemplateForm({ slug, initialTemplate }) {
 
   return (
     <section className={styles.profile} aria-labelledby="public-template-title" aria-busy={Boolean(pending)}>
-      <div className={styles.header}>
+      <div className={styles.header} data-tour="template-status">
         <h2 id="public-template-title">Template da página pública</h2>
         <span className={styles.templateStatus}>{template?.published_revision ? "Template publicado" : "Visual padrão ativo"}</span>
       </div>
-      <form onSubmit={upload}>
+      <form onSubmit={upload} data-tour="template-upload">
         <fieldset className={styles.fields} disabled={Boolean(pending)}>
           <div className={styles.wide}>
             <label htmlFor="public-template-file">Arquivo do template</label>
@@ -59,7 +59,7 @@ export default function PublicTemplateForm({ slug, initialTemplate }) {
           <button type="submit">{pending === "upload" ? "Enviando…" : "Salvar como rascunho"}</button>
         </fieldset>
       </form>
-      {template?.draft_revision && <div className={styles.templateActions}>
+      {template?.draft_revision && <div className={styles.templateActions} data-tour="template-actions">
         <a href={previewUrl} target="_blank" rel="noopener noreferrer">Abrir prévia</a>
         {hasDraftChanges && <button type="button" disabled={Boolean(pending)} onClick={() => submit("publish")}>
           {pending === "publish" ? "Publicando…" : "Publicar template"}

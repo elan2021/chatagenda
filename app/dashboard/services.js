@@ -11,7 +11,7 @@ export default async function Services({ establishment }) {
   return (
     <section className={styles.services} aria-labelledby="services-title">
       <ServiceForm professional={establishment.owner_name} />
-      <div className={styles.list}>
+      <div className={styles.list} data-tour="services-list">
         <h2 id="services-title">Serviços cadastrados</h2>
         {services.length === 0 ? (
           <p className={styles.empty}>Nenhum serviço cadastrado por enquanto.</p>
